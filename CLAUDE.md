@@ -3,6 +3,7 @@
 Vampire-Survivors-style bullet heaven in Lua / LÖVE **11.5**, fixed **1920×1080**, developed on Windows.
 
 ## Read first
+- `CHEATSHEET.md` — one-page "where does X live" lookup.
 - `README.md` — authoritative map of systems, states, controls (kept in sync with `src/`).
 - `DESIGN_DOC.md` — mechanics depth (color tree §4, artifact synergies §5).
 - `PITCH_DECK.md` — stakeholder framing.

@@ -3,6 +3,7 @@
 -- Owns the gameplay side (slow, pull, damage over time); VFXLibrary only draws them.
 
 local HealthSystem = require("src.combat.HealthSystem")
+local Config = require("src.Config")
 
 local GroundEffects = {}
 
@@ -21,80 +22,44 @@ end
 -- PERSISTENT GROUND / ENEMY FIELD EFFECTS (gameplay: slow, pull, damage over time)
 -- ============================================================================
 
-local GroundEffectDefs = {
-    fire = {
-        color = {1, 0.32, 0.08},
-        radius = 48,
-        duration = 1.6,
-        dps = 0,
-        shape = "flame",
-    },
-    frost = {
-        color = {0.28, 0.92, 1},
-        radius = 56,
-        duration = 2.2,
-        slow = 0.4,
-        shape = "frost",
-    },
-    lightning = {
-        color = {1, 0.92, 0.18},
-        radius = 78,
-        duration = 1.6,
-        dps = 0,
-        shape = "lightning",
-    },
-    poison = {
-        color = {0.28, 1, 0.55},
-        radius = 64,
-        duration = 2.4,
-        dps = 0,
-        shape = "poison",
-    },
-    gravity = {
-        color = {0.92, 0.45, 1},
-        radius = 96,
-        duration = 1.5,
-        slow = 0.25,
-        shape = "gravity",
-    },
-    temporal = {
-        color = {1, 0.26, 1},
-        radius = 82,
-        duration = 1.2,
-        slow = 0.25,
-        shape = "temporal",
-    },
-    harvest = {
-        color = {0.26, 1, 0.42},
-        radius = 54,
-        duration = 0.9,
-        shape = "harvest",
-    },
+-- Visual identity per kind. Balance numbers (radius, duration, dps, slow) live in
+-- Config.groundEffects.kinds.
+local GroundEffectLooks = {
+    fire      = { color = {1, 0.32, 0.08},   shape = "flame" },
+    frost     = { color = {0.28, 0.92, 1},   shape = "frost" },
+    lightning = { color = {1, 0.92, 0.18},   shape = "lightning" },
+    poison    = { color = {0.28, 1, 0.55},   shape = "poison" },
+    gravity   = { color = {0.92, 0.45, 1},   shape = "gravity" },
+    temporal  = { color = {1, 0.26, 1},      shape = "temporal" },
+    harvest   = { color = {0.26, 1, 0.42},   shape = "harvest" },
 }
 
 function GroundEffects.spawn(kind, x, y, options)
-    local def = GroundEffectDefs[kind] or GroundEffectDefs.temporal
+    local cfg = Config.groundEffects
+    local known = cfg.kinds[kind] and kind or "temporal"
+    local stats = cfg.kinds[known]
+    local look = GroundEffectLooks[known] or GroundEffectLooks.temporal
     options = options or {}
 
-    if #GroundEffects.active > 120 then
+    if #GroundEffects.active > cfg.maxActive then
         table.remove(GroundEffects.active, 1)
     end
 
-    local color = options.color or def.color or {1, 1, 1}
-    local duration = options.duration or def.duration or 1.5
+    local color = options.color or look.color or {1, 1, 1}
+    local duration = options.duration or stats.duration or cfg.defaults.duration
     table.insert(GroundEffects.active, {
         kind = kind,
         x = x,
         y = y,
-        radius = options.radius or def.radius or 60,
+        radius = options.radius or stats.radius or cfg.defaults.radius,
         duration = duration,
         maxDuration = duration,
         color = {color[1], color[2], color[3]},
-        dps = options.dps or options.damagePerSecond or def.dps or 0,
-        slow = options.slow or def.slow or 0,
-        pull = options.pull or def.pull or 0,
+        dps = options.dps or options.damagePerSecond or stats.dps or 0,
+        slow = options.slow or stats.slow or 0,
+        pull = options.pull or stats.pull or 0,
         pulse = math.random() * math.pi * 2,
-        shape = options.shape or def.shape or kind,
+        shape = options.shape or look.shape or kind,
     })
 end
 
@@ -119,8 +84,9 @@ function GroundEffects.update(dt, enemies, player, onKillCallback)
 
                     if distSq <= radiusSq then
                         if effect.slow and effect.slow > 0 then
-                            enemy.speedMultiplier = math.min(enemy.speedMultiplier or 1, math.max(0.12, 1 - effect.slow))
-                            enemy.slowedUntil = math.max(enemy.slowedUntil or 0, love.timer.getTime() + 0.18)
+                            local cfg = Config.groundEffects
+                            enemy.speedMultiplier = math.min(enemy.speedMultiplier or 1, math.max(cfg.minSpeedMultiplier, 1 - effect.slow))
+                            enemy.slowedUntil = math.max(enemy.slowedUntil or 0, love.timer.getTime() + cfg.slowRefresh)
                         end
 
                         if effect.pull and effect.pull > 0 and distSq > 16 then

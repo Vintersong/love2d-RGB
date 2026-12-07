@@ -35,12 +35,36 @@ local Config = {
         xpBase = 100,          -- XP needed for level 2
         xpGrowth = 1.05,       -- per-level multiplier on xpBase
         artifactDropChance = 0.12, -- chance an enemy kill drops an artifact powerup
+        -- Meta-shop price: baseCost * (level + 1) * (1 + n * perPurchase + n^2 * perPurchaseSquared),
+        -- where n = artifact levels bought so far across all artifacts.
+        artifactPricing = {
+            perPurchase = 0.25,
+            perPurchaseSquared = 0.03,
+        },
         -- Bonus XP orb drop chance: base + (level-1)*perLevel + (minutes)*perMinute, capped
         orbDrop = {
             primary   = { base = 0.05, cap = 0.25 },
             secondary = { base = 0.08, cap = 0.35 },
             perLevel = 0.005,
             perMinute = 0.001,
+        },
+    },
+
+    -- Ground zones (src/combat/GroundEffects.lua). Per-kind defaults; spawn calls may override.
+    -- Colors and shapes are visual and stay in GroundEffects.lua.
+    groundEffects = {
+        maxActive = 120,           -- oldest zone is dropped past this
+        minSpeedMultiplier = 0.12, -- slow never takes an enemy below this fraction of speed
+        slowRefresh = 0.18,        -- seconds a slow lingers after leaving the zone
+        defaults = { radius = 60, duration = 1.5 },
+        kinds = {
+            fire      = { radius = 48, duration = 1.6, dps = 0 },
+            frost     = { radius = 56, duration = 2.2, slow = 0.4 },
+            lightning = { radius = 78, duration = 1.6, dps = 0 },
+            poison    = { radius = 64, duration = 2.4, dps = 0 },
+            gravity   = { radius = 96, duration = 1.5, slow = 0.25 },
+            temporal  = { radius = 82, duration = 1.2, slow = 0.25 },
+            harvest   = { radius = 54, duration = 0.9 },
         },
     },
 

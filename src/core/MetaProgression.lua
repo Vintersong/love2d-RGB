@@ -402,7 +402,8 @@ function MetaProgression.getNextArtifactCost(artifactType, baseCost)
     local level = MetaProgression.getArtifactLevel(artifactType)
     baseCost = math.max(0, math.floor(baseCost or 0))
     local purchases = MetaProgression.getArtifactPurchaseCount()
-    local globalMultiplier = 1 + purchases * 0.25 + purchases * purchases * 0.03
+    local pricing = Config.progression.artifactPricing
+    local globalMultiplier = 1 + purchases * pricing.perPurchase + purchases * purchases * pricing.perPurchaseSquared
     return math.max(1, math.floor(baseCost * (level + 1) * globalMultiplier + 0.5))
 end
 

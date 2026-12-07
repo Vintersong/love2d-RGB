@@ -6,7 +6,7 @@ A Vampire Survivors-style bullet heaven built with LÖVE2D (Lua). Auto-aim shoot
 
 On boot, **`SongLibrary`** picks **one of two authored tracks at random**, loads its structure table, and runs BPM detection (`main.lua`). Splash screen: **SPACE** starts a run; **U** jumps into **`UISandboxState`** for HUD experiments.
 
-Canonical runtime entrypoints are the root **`main.lua`**, **`conf.lua`**, and **`src/`** tree. A few old donor prototype ideas live under **`reference/donor/`** as non-runtime reference material.
+Canonical runtime entrypoints are the root **`main.lua`**, **`conf.lua`**, and **`src/`** tree.
 
 ---
 
@@ -70,8 +70,6 @@ Eight artifacts mirror the **ArtifactManager** roster (Prism, Halo, Mirror, Lens
 
 **Pipeline:** **`SpawnController.update` → `EnemySpawner.update`**. Formations (`square_corners`, `hex_star`, `tri_squares`, `diamond`, `cross`, `vee`, `box`) pulse off music weights for **BASS / MIDS / TREBLE** archetypes. Enemies are `Enemy` (`src/entities/Enemy.lua`) instances, created via `EnemySpawner`/`EnemyPool` and using melee-only AI. (The projectile-firing `ProceduralEnemy` prototype was retired — enemy projectiles cluttered the screen — and is now unused.)
 
-The legacy **`GridAttackSystem`** marching wave layer remains as archived source (`src/combat/GridAttackSystem.lua`) but is detached from boot and active gameplay.
-
 ---
 
 ## Boss encounters
@@ -129,8 +127,7 @@ The UI follows the **CHROMATIC Design System** (a handoff bundle authored in Cla
 
 ## States
 
-Demo/beta design-completion status is tracked in [`docs/demo-status.md`](docs/demo-status.md)
-(all 15 registered states + the demo critical path). The `Status` column below mirrors it.
+The `Status` column tracks demo/beta design completion for all 15 registered states.
 
 | State | Status | Notes |
 |-------|--------|-------|
@@ -160,10 +157,8 @@ Demo/beta design-completion status is tracked in [`docs/demo-status.md`](docs/de
 ## Notes
 
 - Prefer **`DESIGN_DOC.md`** for mechanical depth; **`PITCH_DECK.md`** for stakeholder framing — both documents were refreshed to match **`src/`** at the time this README synced.
-- `Feedback.md` still tracks experiential papercuts (**post-upgrade delay**, **dash clarity**).
-- `reference/donor/` contains selected old prototype code for idea-mining only; do not port donor color-system behavior into the canonical root game.
-- `src/data/ColorTree.lua` is now an archived legacy data tree; active color progression lives in `src/gameplay/ColorSystem.lua`.
-- `src/data/BossArchetypes.lua` is legacy compatibility only; canonical boss AI comes from `src/data/BossBehaviors.lua`.
+- UX papercuts still open: **post-upgrade input delay**, **dash cooldown clarity**.
+- Active color progression lives in `src/gameplay/ColorSystem.lua`; canonical boss AI comes from `src/data/BossBehaviors.lua`.
 - `src/patterns/BulletPatternLibrary.lua` is a **standalone, not-yet-wired** pure pattern-generation library (distinct from the live `src/data/BulletPatterns.lua`). It is self-contained (no `Config`/`MathUtils`/`love.*` deps) and proven in isolation: run `lua tools/patterns/tests.lua` for unit tests, `lua tools/patterns/preview.lua` for a text/ASCII dump (including the pillar warning→resolve stages and the ring-boss phase layouts on a field grid), or `love tools/patterns/love_preview` for a visual preview. Telegraph markers carry inert `type`/`marker_style`/`gap_height` pass-through fields for a future renderer — never resolved here.
 - `src/patterns/RingBoss.lua` is the **pure** final-boss choreography/config module (dodecagonal ring + core, four phases, 6/6 telegraphed pillar curtain, interval lasers, per-phase attack generation). Live integration:
   - **Win condition** behind `Config.boss.ringBoss.use_ring_boss_wincon` (default **off**) — P4 core-kill vs. the original track-completion path.

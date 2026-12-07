@@ -18,10 +18,9 @@ licenses, for the Student Games Festival 2026 submission (rules §2.6, §2.7, §
 | **flux** (`flux-master`) | rxi | MIT | `libs/flux-master/LICENSE` — tweening |
 | **bump.lua** (`bump.lua-master`) | kikito (Enrique García) | MIT | AABB collision |
 | **moonshine** (`moonshine-master`) | Matthias Richter / contributors | MIT | post-processing shaders |
-| **ripple** (`ripple-master`) | tesselode | MIT | `libs/ripple-master/LICENSE` — audio helper |
 
 > Each library's upstream MIT license text is included in its `libs/<name>/` folder and ships
-> inside the `.love` build: bump (`MIT-LICENSE.txt`), flux (`LICENSE`), ripple (`LICENSE`),
+> inside the `.love` build: bump (`MIT-LICENSE.txt`), flux (`LICENSE`),
 > hump (`LICENSE`), moonshine (`LICENSE`).
 
 ## Fonts (`assets/fonts/`)

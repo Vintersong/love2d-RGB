@@ -26,16 +26,13 @@ Prefer these over re-deriving behavior from code.
 - **Web vs desktop:** behavior branches on `Runtime.isWeb()` (web skips BPM analysis, uses `static` sources and `assets/music_web/*.ogg` instead of WAV). Keep both paths working.
 
 ## Do NOT touch or wire in (legacy / non-runtime)
-- `reference/donor/**` and `src/utils/legacy/**` — idea reference only; never `require` them into the live game.
-- `src/data/ColorTree.lua` — archived; live color logic is `src/gameplay/ColorSystem.lua`.
-- `src/data/BossArchetypes.lua` — legacy compat; canonical boss AI is `src/data/BossBehaviors.lua`.
-- `GridAttackSystem` is intentionally disabled in `PlayingState` (leave the hooks commented out unless asked).
+- Live color logic is `src/gameplay/ColorSystem.lua`; canonical boss AI is `src/data/BossBehaviors.lua`.
 - Two boss entities exist: `BossSystem.activeBoss` is the production cinematic boss; `src/entities/Boss.lua` (9999 HP) is debug-only.
 - `dist/**` is a gitignored build artifact containing **stale duplicate copies** of `src/` and `libs/` (old paths like `src/systems/`). Ignore it in searches and never edit it.
 
 ## Conventions
 - Modules return a table; PascalCase module names; `Module.method(...)` call style; `local X = require("...")` grouped at the top of the file.
-- Vendored libraries live in `libs/*-master/` (hump, flux, bump, moonshine, ripple). Treat as third-party — don't edit.
+- Vendored libraries live in `libs/*-master/` (hump, flux, bump, moonshine). Treat as third-party — don't edit.
 - `Config.debug.enabled` toggles the console window and (via `GameConfig.isDebugMode()`) the F-key debug hotkeys + DebugMenu. Debug mode is always off in the web build. Set it to `false` for desktop release builds.
 
 ## Git

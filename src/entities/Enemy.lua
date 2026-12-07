@@ -295,32 +295,11 @@ function Enemy:update(dt, playerX, playerY, context)
         return
     end
 
-    -- Handle marching enemies (from GridAttackSystem)
-    if self.isMarchingEnemy and self.marchTarget then
-        self:marchTowardTarget(dt)
-    elseif self.pattern == "formation_hold" then
+    if self.pattern == "formation_hold" then
         self.vx = 0
         self.vy = 0
     else
         self:followPlayer(dt, playerX, playerY)
-    end
-end
-
-function Enemy:marchTowardTarget(dt)
-    -- March toward target position (horizontal only, stay in same Y row)
-    local dx = self.marchTarget.x - (self.x + self.width / 2)
-    local distance = math.abs(dx)
-
-    if distance > 5 then  -- Still marching
-        -- Move horizontally toward target
-        local direction = dx > 0 and 1 or -1
-        self.vx = direction * self.speed * (self.speedMultiplier or 1)
-        self.vy = 0  -- Stay in same row
-
-        self.x = self.x + self.vx * dt
-    else
-        -- Reached center, stop marching and track the player directly.
-        self.isMarchingEnemy = false
     end
 end
 

@@ -76,6 +76,7 @@ function PlayingState.startNewRun()
     ArtifactManager.reset()
     CollisionSystemLocal.init(Config.gameplay.cellSize)
     VFXLibraryLocal.clear()
+    require("src.combat.GroundEffects").clear()
     require("src.gameplay.TutorialSystem").beginRun()
     require("src.gameplay.OnboardingSequence").beginRun()
 
@@ -84,8 +85,8 @@ function PlayingState.startNewRun()
     BossSystem.reset()
     EconomySystem.reset()
 
-    local playerWidth = 32
-    local playerHeight = 32
+    local playerWidth = Config.player.width
+    local playerHeight = Config.player.height
     local playerX = (PlayingState.screenWidth - playerWidth) * 0.5
     local playerY = (PlayingState.screenHeight - playerHeight) * 0.5
     PlayingState.player = Player(playerX, playerY, Weapon())
@@ -162,6 +163,8 @@ function PlayingState:enter(previous, data)
     end
 
     BossCoordinator.bossProjectiles = self.bossProjectiles
+    -- Enemy kills (via HealthSystem -> Enemy.onDeath) reward into this run's tables.
+    SpawnController.bindRun(self.player, self.xpOrbs, self.powerups)
 end
 
 function PlayingState:update(dt)
@@ -174,14 +177,6 @@ end
 
 function PlayingState:keypressed(key)
     PlayingInputHandlers.keypressed(self, key, getDeps())
-end
-
-function PlayingState:captureAliveEnemies()
-    return PlayingEnemyFlow.captureAliveEnemies(self)
-end
-
-function PlayingState:rewardNewEnemyDeaths(aliveBefore)
-    PlayingEnemyFlow.rewardNewEnemyDeaths(self, aliveBefore, getDeps())
 end
 
 function PlayingState:updateSupernovaEffects(dt)

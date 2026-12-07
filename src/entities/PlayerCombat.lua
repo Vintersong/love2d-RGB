@@ -4,6 +4,7 @@
 
 local PlayerCombat = {}
 local MathUtils = require("src.utils.MathUtils")
+local GroundEffects = require("src.combat.GroundEffects")
 local GameConfig = require("src.core.GameConfig")
 local Config = require("src.Config")
 
@@ -290,17 +291,19 @@ function PlayerCombat.updateProjectiles(player, dt, enemies)
                 proj._synergyTrailTimer = 0.14
                 local VFXLibrary = require("src.effects.VFXLibrary")
                 if proj.mirrorFireTrail or proj.refractionFireArms then
-                    VFXLibrary.spawnGroundEffect("fire", proj.x, proj.y, {
-                        radius = 28,
-                        duration = proj.mirrorTrailDuration or proj.spiralTrailDuration or 1.0,
-                        dps = proj.mirrorTrailDamage or proj.spiralTrailDPS or 5,
+                    local site = Config.groundEffects.sites.fireTrail
+                    GroundEffects.spawn("fire", proj.x, proj.y, {
+                        radius = site.radius,
+                        duration = proj.mirrorTrailDuration or proj.spiralTrailDuration or site.duration,
+                        dps = proj.mirrorTrailDamage or proj.spiralTrailDPS or site.dps,
                     })
                 end
                 if proj.electricTrail then
-                    VFXLibrary.spawnGroundEffect("lightning", proj.x, proj.y, {
-                        radius = 34,
-                        duration = proj.trailDuration or 1.0,
-                        dps = proj.trailDamage or 4,
+                    local site = Config.groundEffects.sites.electricTrail
+                    GroundEffects.spawn("lightning", proj.x, proj.y, {
+                        radius = site.radius,
+                        duration = proj.trailDuration or site.duration,
+                        dps = proj.trailDamage or site.dps,
                     })
                 end
             end

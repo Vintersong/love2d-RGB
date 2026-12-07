@@ -2,6 +2,7 @@
 local class = require("libs.hump-master.class")
 local Entity = require("src.entities.Entity")
 local Icons = require("src.render.Icons")
+local Config = require("src.Config")
 local Powerup = class{__includes = Entity}
 
 -- Artifact types based on physical/optical phenomena
@@ -249,7 +250,7 @@ end
 
 -- Helper function to determine drop
 function Powerup.shouldDrop()
-    return math.random() < 0.12  -- 12% chance for artifacts (reduced from 20%)
+    return math.random() < Config.progression.artifactDropChance
 end
 
 function Powerup.getRandomType()

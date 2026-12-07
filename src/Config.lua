@@ -30,6 +30,64 @@ local Config = {
         vfxInterval = 0.3
     },
 
+    -- Run progression: XP curve and drop rates
+    progression = {
+        xpBase = 100,          -- XP needed for level 2
+        xpGrowth = 1.05,       -- per-level multiplier on xpBase
+        artifactDropChance = 0.12, -- chance an enemy kill drops an artifact powerup
+        -- Meta-shop price: baseCost * (level + 1) * (1 + n * perPurchase + n^2 * perPurchaseSquared),
+        -- where n = artifact levels bought so far across all artifacts.
+        artifactPricing = {
+            perPurchase = 0.25,
+            perPurchaseSquared = 0.03,
+        },
+        -- Bonus XP orb drop chance: base + (level-1)*perLevel + (minutes)*perMinute, capped
+        orbDrop = {
+            primary   = { base = 0.05, cap = 0.25 },
+            secondary = { base = 0.08, cap = 0.35 },
+            perLevel = 0.005,
+            perMinute = 0.001,
+        },
+    },
+
+    -- Ground zones (src/combat/GroundEffects.lua). Per-kind defaults; spawn calls may override.
+    -- Colors and shapes are visual and stay in GroundEffects.lua.
+    groundEffects = {
+        maxActive = 120,           -- oldest zone is dropped past this
+        minSpeedMultiplier = 0.12, -- slow never takes an enemy below this fraction of speed
+        slowRefresh = 0.18,        -- seconds a slow lingers after leaving the zone
+        defaults = { radius = 60, duration = 1.5 },
+        kinds = {
+            fire      = { radius = 48, duration = 1.6, dps = 0 },
+            frost     = { radius = 56, duration = 2.2, slow = 0.4 },
+            lightning = { radius = 78, duration = 1.6, dps = 0 },
+            poison    = { radius = 64, duration = 2.4, dps = 0 },
+            gravity   = { radius = 96, duration = 1.5, slow = 0.25 },
+            temporal  = { radius = 82, duration = 1.2, slow = 0.25 },
+            harvest   = { radius = 54, duration = 0.9 },
+        },
+        -- Per-source zone stats. Projectile/player fields (e.g. proj.burnZoneRadius)
+        -- still override these when an artifact level sets them.
+        sites = {
+            poisonBloom   = { radius = 90,  duration = 2.2,  damageRatio = 2 },   -- DoT death bloom
+            dotCloud      = { radius = 60,  duration = 3.0,  damageRatio = 0.3 }, -- CYAN DoT cloud
+            thunderball   = { radius = 80,  duration = 2.0,  dps = 12 },
+            burnZone      = { radius = 50,  duration = 2.5,  dps = 6 },
+            frostPatch    = { radius = 50,  duration = 2.0,  slow = 0.4 },
+            waveEcho      = { radius = 100, duration = 1.1,  slow = 0.18, pull = 50 },
+            gravityWell   = { radius = 120, duration = 2.0,  slow = 0.25, pull = 80 },
+            prismRoot     = { radius = 60,  duration = 2.0,  slow = 0.3 },
+            freezeFrost   = { radius = 44,  duration = 1.5,  slow = 0.35 },       -- freezing projectile hit
+            fireTrail     = { radius = 28,  duration = 1.0,  dps = 5 },
+            electricTrail = { radius = 34,  duration = 1.0,  dps = 4 },
+            haloGlacial   = { radius = 60,  duration = 4.0,  slow = 0.4 },
+            haloExplosion = { radius = 60,  duration = 1.2,  dps = 12 },
+            haloStorm     = { radius = 150, duration = 0.75, dps = 8 },
+            haloHarvest   = { radius = 58,  duration = 0.9 },
+            haloTemporal  = { radius = 46,  duration = 0.55, slow = 0.16 },
+        },
+    },
+
     -- Gameplay balance
     gameplay = {
         xpOrbMagnetRange = 150,

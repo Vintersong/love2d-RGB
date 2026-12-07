@@ -17,15 +17,16 @@ local PlayerRender = require("src.entities.PlayerRender")
 local AbilitySystem = require("src.combat.AbilitySystem")
 local AbilityLibrary = require("src.data.AbilityLibrary")
 local SFXLibrary = require("src.audio.SFXLibrary")
+local Config = require("src.Config")
 
 function Player:init(x, y, weapon)
     self.x = x or 400
     self.y = y or 500
-    self.width = 32
-    self.height = 32
-    self.speed = 200
-    self.hp = 100
-    self.maxHp = 100
+    self.width = Config.player.width
+    self.height = Config.player.height
+    self.speed = Config.player.baseSpeed
+    self.hp = Config.player.baseHp
+    self.maxHp = Config.player.baseHp
     self.weapon = weapon -- Weapon instance
     self.projectiles = {}  -- Compatibility shim for combatState.projectiles
     self.combatState = {
@@ -34,7 +35,7 @@ function Player:init(x, y, weapon)
     }
     self.level = 1
     self.exp = 0
-    self.expToNext = 100  -- XP needed for next level
+    self.expToNext = Config.progression.xpBase  -- XP needed for next level
 
     -- Link weapon to player for artifact effects
     if self.weapon then
@@ -47,7 +48,7 @@ function Player:init(x, y, weapon)
     -- Damage/invulnerability system
     self.invulnerable = false
     self.invulnerableTime = 0
-    self.invulnerableDuration = 1.0  -- 1 second invulnerability after hit
+    self.invulnerableDuration = Config.player.invulnerabilityDuration
     self.damageFlashTime = 0
     self.blockedHitVfxCooldown = 0.08
     self.blockedHitVfxTimer = 0
@@ -100,7 +101,7 @@ function Player:update(dt, enemies)
 
     -- Spawn continuous VFX for active artifacts
     self.vfxTimer = (self.vfxTimer or 0) + dt
-    if self.vfxTimer >= 0.3 then  -- Spawn VFX every 0.3 seconds
+    if self.vfxTimer >= Config.player.vfxInterval then
         self.vfxTimer = 0
         -- HALO now renders as its own animated ring in HaloArtifact.draw.
     end
@@ -241,6 +242,11 @@ function Player:addExp(amount)
 end
 
 function Player:takeDamage(amount, source, context)
+    -- Already dead: report nothing, so a second hit in the same frame can't end the run twice.
+    if self.dead then
+        return false
+    end
+
     if self.invulnerable then
         if self.onInvulnerableHit then
             self:onInvulnerableHit(amount, source)
@@ -249,7 +255,7 @@ function Player:takeDamage(amount, source, context)
     end
 
     self.hp = self.hp - amount
-    self.damageFlashTime = 0.1
+    self.damageFlashTime = Config.player.flashDuration
     self:tryTriggerSupernovaPassive(source, context)
 
     if self.hp <= 0 then
@@ -272,7 +278,7 @@ function Player:takeContinuousDamage(amount, dt)
     end
 
     self.hp = self.hp - (amount * dt)  -- Damage per second
-    self.damageFlashTime = 0.1  -- Flash for 0.1 seconds
+    self.damageFlashTime = Config.player.flashDuration
 
     if self.hp <= 0 then
         self.hp = 0
@@ -293,8 +299,8 @@ function Player:levelUp()
 
         self.level = self.level + 1
         self.exp = self.exp - oldExpToNext
-        -- XP requirement increases by 5% per level
-        self.expToNext = math.floor(100 * (1.05^(self.level - 1)))
+        -- XP requirement grows geometrically per level (Config.progression)
+        self.expToNext = math.floor(Config.progression.xpBase * (Config.progression.xpGrowth ^ (self.level - 1)))
         -- Trigger color choice UI
         return true -- Signals that player should choose a color
     end

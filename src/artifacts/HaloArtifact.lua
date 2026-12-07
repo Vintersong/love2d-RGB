@@ -2,6 +2,7 @@
 -- Color-specific behaviors for HALO artifact
 
 local HaloArtifact = {}
+local GroundEffects = require("src.combat.GroundEffects")
 
 local function drawRotatingHaloRing(centerX, centerY, baseRadius, color, time)
     local breathe = (math.sin(time * 2.2) + 1) * 0.5
@@ -423,6 +424,7 @@ end
 function HaloArtifact.processEffects(enemy, player, onKillCallback)
     local HealthSystem = require("src.combat.HealthSystem")
     local VFXLibrary = require("src.effects.VFXLibrary")
+    local sites = require("src.Config").groundEffects.sites
 
     local function enemyCenter(target)
         return target.x + target.width / 2, target.y + target.height / 2
@@ -432,33 +434,33 @@ function HaloArtifact.processEffects(enemy, player, onKillCallback)
         local x, y = enemyCenter(target)
 
         if player.haloGlacialPatches then
-            VFXLibrary.spawnGroundEffect("frost", x, y, {
-                radius = player.glacialPatchRadius or 60,
-                duration = player.glacialPatchDuration or 4.0,
-                slow = player.glacialPatchSlow or 0.4,
+            GroundEffects.spawn("frost", x, y, {
+                radius = player.glacialPatchRadius or sites.haloGlacial.radius,
+                duration = player.glacialPatchDuration or sites.haloGlacial.duration,
+                slow = player.glacialPatchSlow or sites.haloGlacial.slow,
             })
         end
 
         if player.haloKillExplosion then
-            VFXLibrary.spawnGroundEffect("fire", x, y, {
-                radius = player.haloExplosionRadius or 60,
-                duration = 1.2,
-                dps = player.haloExplosionDamage or 12,
+            GroundEffects.spawn("fire", x, y, {
+                radius = player.haloExplosionRadius or sites.haloExplosion.radius,
+                duration = sites.haloExplosion.duration,
+                dps = player.haloExplosionDamage or sites.haloExplosion.dps,
             })
         end
 
         if player.haloStormChain then
-            VFXLibrary.spawnGroundEffect("lightning", x, y, {
-                radius = player.haloChainRange or 150,
-                duration = 0.75,
-                dps = player.haloChainDamage or 8,
+            GroundEffects.spawn("lightning", x, y, {
+                radius = player.haloChainRange or sites.haloStorm.radius,
+                duration = sites.haloStorm.duration,
+                dps = player.haloChainDamage or sites.haloStorm.dps,
             })
         end
 
         if player.haloHarvestOrbs then
-            VFXLibrary.spawnGroundEffect("harvest", x, y, {
-                radius = 58,
-                duration = 0.9,
+            GroundEffects.spawn("harvest", x, y, {
+                radius = sites.haloHarvest.radius,
+                duration = sites.haloHarvest.duration,
             })
             HealthSystem.heal(player, player.haloHarvestHeal or 8)
         end
@@ -515,10 +517,10 @@ function HaloArtifact.processEffects(enemy, player, onKillCallback)
             if (enemy._temporalWardVFXAt or 0) <= now then
                 enemy._temporalWardVFXAt = now + 0.45
                 local x, y = enemyCenter(enemy)
-                VFXLibrary.spawnGroundEffect("temporal", x, y, {
-                    radius = 46,
-                    duration = 0.55,
-                    slow = 0.16,
+                GroundEffects.spawn("temporal", x, y, {
+                    radius = sites.haloTemporal.radius,
+                    duration = sites.haloTemporal.duration,
+                    slow = sites.haloTemporal.slow,
                 })
             end
         end

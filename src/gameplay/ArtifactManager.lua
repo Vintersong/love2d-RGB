@@ -391,13 +391,6 @@ end
 -- Reset artifacts (on game restart)
 function ArtifactManager.reset()
     ArtifactManager.artifacts = {}
-    if SupernovaArtifact then
-        for _, colorVariant in pairs(SupernovaArtifact) do
-            if type(colorVariant) == "table" then
-                colorVariant.currentCooldown = 0
-            end
-        end
-    end
 end
 
 -- Get total artifact count
@@ -418,21 +411,6 @@ function ArtifactManager.getArtifactModule(artifactType)
         return definition.artifactModule
     end
     return nil
-end
-
--- Apply artifact behavior based on player's color affinity
-function ArtifactManager.applyArtifactBehavior(artifactType, colorAffinity, projectiles, level, targetX, targetY, player)
-    local module = ArtifactManager.getArtifactModule(artifactType)
-    if not module then return projectiles end
-    
-    -- Get the color-specific behavior
-    local colorBehavior = module[colorAffinity]
-    if not colorBehavior or not colorBehavior.behavior then 
-        return projectiles 
-    end
-    
-    -- Apply the behavior
-    return colorBehavior.behavior(projectiles, level, targetX, targetY, player)
 end
 
 -- Check if player has a specific artifact

@@ -4,9 +4,10 @@
 local ProjectileCollisionSystem = {}
 
 local AttackSystem = require("src.combat.AttackSystem")
+local GroundEffects = require("src.combat.GroundEffects")
 local CollisionSystem = require("src.combat.CollisionSystem")
-local SpawnController = require("src.spawning.SpawnController")
 local VFXLibrary = require("src.effects.VFXLibrary")
+local Config = require("src.Config")
 
 function ProjectileCollisionSystem.update(player, enemies, xpOrbs, powerups, explosions)
     for i = #player.projectiles, 1, -1 do
@@ -19,12 +20,6 @@ function ProjectileCollisionSystem.update(player, enemies, xpOrbs, powerups, exp
 
         local shouldRemove = false
 
-        -- Callback for spawning XP orbs and powerups when enemy dies
-        local onKillCallback = function(target)
-            -- Delegate to Controller
-            SpawnController.handleEnemyDeath(target, player, xpOrbs, powerups)
-        end
-
         -- Use CollisionSystem for spatial query (much faster than checking all enemies)
         local nearbyEnemies = CollisionSystem.checkProjectileEnemyCollisions(proj, enemies)
 
@@ -32,7 +27,7 @@ function ProjectileCollisionSystem.update(player, enemies, xpOrbs, powerups, exp
             -- Check if enemy hasn't been hit by this projectile already
             if not proj.hitEnemies[enemy] and not enemy.inactive then
                 -- Use AttackSystem to handle damage and effects
-                local explosion = AttackSystem.projectileHit(proj, enemy, onKillCallback)
+                local explosion = AttackSystem.projectileHit(proj, enemy)
 
                 -- Mark enemy as hit
                 proj.hitEnemies[enemy] = true
@@ -69,10 +64,11 @@ function ProjectileCollisionSystem.update(player, enemies, xpOrbs, powerups, exp
                     enemy.frozenTimer = math.max(enemy.frozenTimer or 0, 0.75)
                     enemy.originalSpeed = enemy.originalSpeed or enemy.speed
                     enemy.speed = 0
-                    VFXLibrary.spawnGroundEffect("frost", enemy.x + enemy.width / 2, enemy.y + enemy.height / 2, {
-                        radius = proj.frostPatchRadius or 44,
-                        duration = proj.frostPatchDuration or 1.5,
-                        slow = proj.frostPatchSlow or 0.35,
+                    local site = Config.groundEffects.sites.freezeFrost
+                    GroundEffects.spawn("frost", enemy.x + enemy.width / 2, enemy.y + enemy.height / 2, {
+                        radius = proj.frostPatchRadius or site.radius,
+                        duration = proj.frostPatchDuration or site.duration,
+                        slow = proj.frostPatchSlow or site.slow,
                     })
                 end
 

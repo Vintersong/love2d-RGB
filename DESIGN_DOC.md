@@ -10,7 +10,7 @@ RGB is an auto-shooting bullet-hell roguelite built around a single design quest
 
 Every level-up is a color choice. Color shapes your projectiles, your dash behavior, your artifact synergies, and your identity. The player commits to a two-primary color path early, locking out the third primary permanently. That constraint is the game.
 
-Runtime source of truth: `src/gameplay/ColorSystem.lua` is the canonical color system. Selected old donor prototype ideas live under `reference/donor/` as non-runtime reference material.
+Runtime source of truth: `src/gameplay/ColorSystem.lua` is the canonical color system.
 
 ---
 
@@ -93,7 +93,7 @@ This forces meaningful long-term identity from early decisions.
 
 ### 4.4 Reserved / Non-Runtime Tree Data
 
-`ColorTree.lua` still contains older/aspirational tree descriptions such as triple-primary and White Light data. The runtime `ColorSystem` standard is the 2-primary commitment model above, so third-primary / RGB paths are not currently reachable in canonical play.
+Older designs included triple-primary and White Light paths. The runtime `ColorSystem` standard is the 2-primary commitment model above, so third-primary / RGB paths are not reachable in canonical play.
 
 ### 4.5 Color-Reactive Dash
 
@@ -277,7 +277,6 @@ main.lua                      — Boot: SongLibrary RNG, BootLoader sanity check
 conf.lua                      - Root window/debug config
 src/
   data/                       — Static data tables
-    ColorTree.lua             - Descriptive/reference RGB tree data
     AbilityLibrary.lua        — Data-driven ability definitions
   Weapon.lua                  — Projectile / weapon facade used by Player
   entities/                   — Game objects
@@ -294,7 +293,6 @@ src/
     ArtifactManager.lua / SynergySystem.lua
     SpawnController.lua       — Kill counts, orb drops — wraps EnemySpawner.update
     EnemySpawner.lua          — Music formations + procedural waves (called by SpawnController)
-    GridAttackSystem.lua      — Archived alternate grid wave attackers (detached from boot)
     SimpleGrid.lua            — Quadrant visuals & dev wave pulses synced to MusicReactor
     MusicReactor.lua          — BPM estimation + synthesized band envelopes
     BossSystem.lua            — Active arena boss singleton + projectile cone
@@ -317,7 +315,7 @@ src/
 
 - Desktop (Windows/macOS/Linux) via LÖVE2D binary.
 - Web browser via love.js (uses compatibility mode to avoid SharedArrayBuffer requirement).
-- Canonical runtime is root `main.lua` / `conf.lua` / `src/`; `reference/donor/` is non-runtime idea-mining material only.
+- Canonical runtime is root `main.lua` / `conf.lua` / `src/`.
 
 ---
 
@@ -340,8 +338,7 @@ src/
 
 ### Known Gaps / In Progress
 
-- **`GridAttackSystem`** is archived legacy code and is detached from boot/active gameplay.
-- UX polish backlog: **post-upgrade input delay**, **dash cooldown clarity** (`Feedback.md`).
+- UX polish backlog: **post-upgrade input delay**, **dash cooldown clarity**.
 - **Contributor trap:** Legacy [`Boss.lua`](src/entities/Boss.lua) (9999 HP) vs production **BossSystem** boss — differentiate when editing AI.
 - **Level-up layering:** Missing shader/grid backdrop parity while overlay is modal.
 - Debug surfaces (`DebugMenu`, extended F-keys) are gated by `Config.debug.enabled` / `GameConfig.isDebugMode()` per [`conf.lua`](conf.lua).

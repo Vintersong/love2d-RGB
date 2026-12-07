@@ -5,6 +5,18 @@ local ShapeLibrary = require("src.render.ShapeLibrary")
 local MathUtils = require("src.utils.MathUtils")
 local EnemyBehaviors = require("src.data.EnemyBehaviors")
 local Config = require("src.Config")
+local HealthSystem = require("src.combat.HealthSystem")
+
+-- Single kill funnel: HealthSystem.takeDamage calls enemy.onDeath when hp hits 0.
+-- SpawnController sets Enemy.deathListener to the run's reward (XP, drops, boss meter),
+-- so any damage source that goes through HealthSystem is rewarded without extra wiring.
+Enemy.deathListener = nil
+
+local function notifyDeath(enemy)
+    if Enemy.deathListener then
+        Enemy.deathListener(enemy)
+    end
+end
 
 -- Draw the color-economy affinity outline: a soft neon halo plus a crisp ring,
 -- in the affinity's brand color, so the player can route against shapes at speed.
@@ -129,6 +141,7 @@ function Enemy:init(x, y, enemyType, playerLevel, formationData)
     self.formationData = formationData or {}
     self.dead = false
     self._deathRewarded = false
+    self.onDeath = notifyDeath
     self.age = 0
     self.projectiles = nil
     self.behaviorProfile = self.formationData.behaviorProfile or defaultBehaviorProfile(self.enemyType)
@@ -282,32 +295,11 @@ function Enemy:update(dt, playerX, playerY, context)
         return
     end
 
-    -- Handle marching enemies (from GridAttackSystem)
-    if self.isMarchingEnemy and self.marchTarget then
-        self:marchTowardTarget(dt)
-    elseif self.pattern == "formation_hold" then
+    if self.pattern == "formation_hold" then
         self.vx = 0
         self.vy = 0
     else
         self:followPlayer(dt, playerX, playerY)
-    end
-end
-
-function Enemy:marchTowardTarget(dt)
-    -- March toward target position (horizontal only, stay in same Y row)
-    local dx = self.marchTarget.x - (self.x + self.width / 2)
-    local distance = math.abs(dx)
-
-    if distance > 5 then  -- Still marching
-        -- Move horizontally toward target
-        local direction = dx > 0 and 1 or -1
-        self.vx = direction * self.speed * (self.speedMultiplier or 1)
-        self.vy = 0  -- Stay in same row
-
-        self.x = self.x + self.vx * dt
-    else
-        -- Reached center, stop marching and track the player directly.
-        self.isMarchingEnemy = false
     end
 end
 
@@ -432,9 +424,7 @@ function Enemy:draw(musicReactor)
 end
 
 function Enemy:takeDamage(amount)
-    self.hp = self.hp - amount
-    if self.hp <= 0 then
-        self.dead = true
+    if HealthSystem.takeDamage(self, amount) then
         return self.expReward
     end
     return 0

@@ -13,6 +13,9 @@ end
 
 -- MetaProgression explainer flags
 local Meta = require("src.core.MetaProgression")
+-- Use a throwaway save so the suite never rewrites the player's real profile.
+local TEST_FILE = "selftest_progression.lua"
+Meta.setFile(TEST_FILE)
 Meta.load()  -- fresh/loaded profile
 Meta.clearExplainers()  -- setup: ensure clean state regardless of on-disk data
 check("explainer unseen by default", Meta.hasSeenExplainer("chroma_earned") == false)
@@ -46,7 +49,11 @@ Meta.markExplainerSeen("chroma_spend")
 Meta.clearExplainers()
 check("clearExplainers wipes flags", Meta.hasSeenExplainer("chroma_spend") == false)
 
-Meta.clearExplainers()  -- teardown: leave profile explainer flags clean
+-- teardown: drop the throwaway save and point back at the real one
+for _, suffix in ipairs({"", ".tmp", ".bak", ".corrupt"}) do
+    love.filesystem.remove(TEST_FILE .. suffix)
+end
+Meta.setFile("progression.lua")
 print(string.format("SELFTEST: %s (%d passed, %d failed)",
     results.failed == 0 and "PASS" or "FAIL", results.passed, results.failed))
 return results

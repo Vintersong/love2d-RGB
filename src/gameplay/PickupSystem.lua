@@ -4,6 +4,7 @@
 local PickupSystem = {}
 
 local ColorSystem = require("src.gameplay.ColorSystem")
+local Config = require("src.Config")
 local FirstEncounter = require("src.gameplay.FirstEncounter")
 local FloatingTextSystem = require("src.effects.FloatingTextSystem")
 local TutorialSystem = require("src.gameplay.TutorialSystem")
@@ -77,14 +78,6 @@ function PickupSystem.updatePowerups(dt, player, enemies, powerups, centerX, cen
                 end
             end
 
-            -- Handle special effects
-            if result and result.message == "SCREEN_CLEAR" then
-                for _, enemy in ipairs(enemies) do
-                    enemy.dead = true
-                end
-                print("SCREEN CLEARED!")
-            end
-
             table.remove(powerups, i)
         elseif powerup.lifetime <= 0 then
             table.remove(powerups, i)
@@ -93,14 +86,11 @@ function PickupSystem.updatePowerups(dt, player, enemies, powerups, centerX, cen
 end
 
 function PickupSystem.calculateDropChance(orbType, playerLevel, time)
-    local base = (orbType == "primary") and 0.05 or 0.08
-    local levelBonus = (playerLevel - 1) * 0.005
-    local timeBonus = (time / 60) * 0.001
-    local total = base + levelBonus + timeBonus
-
-    -- Cap: primary at 0.25, secondary at 0.35
-    local cap = (orbType == "primary") and 0.25 or 0.35
-    return math.min(total, cap)
+    local drop = Config.progression.orbDrop
+    local tier = (orbType == "primary") and drop.primary or drop.secondary
+    local levelBonus = (playerLevel - 1) * drop.perLevel
+    local timeBonus = (time / 60) * drop.perMinute
+    return math.min(tier.base + levelBonus + timeBonus, tier.cap)
 end
 
 -- `xpMultiplier` (optional, default 1.0) scales each orb's XP value for the

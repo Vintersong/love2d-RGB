@@ -1,6 +1,10 @@
 -- AttackSystem: Handles all combat interactions and damage dealing
 local AttackSystem = {}
 local HealthSystem = require("src.combat.HealthSystem")
+local GroundEffects = require("src.combat.GroundEffects")
+local Config = require("src.Config")
+
+local sites = Config.groundEffects.sites
 
 local function spawnDotDeathFields(target)
     if not target.dotStacks then
@@ -9,11 +13,10 @@ local function spawnDotDeathFields(target)
 
     for _, dot in ipairs(target.dotStacks) do
         if dot.poisonBloom then
-            local VFXLibrary = require("src.effects.VFXLibrary")
-            VFXLibrary.spawnGroundEffect("poison", target.x + target.width / 2, target.y + target.height / 2, {
-                radius = dot.bloomRadius or 90,
-                duration = 2.2,
-                dps = dot.damage * (dot.bloomDamageRatio or 2),
+            GroundEffects.spawn("poison", target.x + target.width / 2, target.y + target.height / 2, {
+                radius = dot.bloomRadius or sites.poisonBloom.radius,
+                duration = sites.poisonBloom.duration,
+                dps = dot.damage * (dot.bloomDamageRatio or sites.poisonBloom.damageRatio),
                 color = {0.25, 1, 0.45},
             })
             return
@@ -44,9 +47,11 @@ function AttackSystem.projectileHit(projectile, target, onKillCallback)
     local explosion = AttackSystem.applyEffects(projectile, target)
     
     -- Call callback if target died
-    if died and onKillCallback then
+    if died then
         spawnDotDeathFields(target)
-        onKillCallback(target)
+        if onKillCallback then
+            onKillCallback(target)
+        end
     end
     
     -- Return explosion data (if MAGENTA created one)
@@ -67,40 +72,39 @@ end
 
 -- Apply special projectile effects (tertiary colors)
 function AttackSystem.applyEffects(projectile, target)
-    local VFXLibrary = require("src.effects.VFXLibrary")
     local targetX = target.x + target.width / 2
     local targetY = target.y + target.height / 2
 
     if projectile.lensThunderball then
-        VFXLibrary.spawnGroundEffect("lightning", targetX, targetY, {
-            radius = projectile.thunderfieldRadius or 80,
-            duration = projectile.thunderfieldDuration or 2.0,
-            dps = projectile.thunderfieldDPS or 12,
+        GroundEffects.spawn("lightning", targetX, targetY, {
+            radius = projectile.thunderfieldRadius or sites.thunderball.radius,
+            duration = projectile.thunderfieldDuration or sites.thunderball.duration,
+            dps = projectile.thunderfieldDPS or sites.thunderball.dps,
         })
     end
 
     if projectile.diffractionBurnZone then
-        VFXLibrary.spawnGroundEffect("fire", targetX, targetY, {
-            radius = projectile.burnZoneRadius or 50,
-            duration = projectile.burnZoneDuration or 2.5,
-            dps = projectile.burnZoneDPS or 6,
+        GroundEffects.spawn("fire", targetX, targetY, {
+            radius = projectile.burnZoneRadius or sites.burnZone.radius,
+            duration = projectile.burnZoneDuration or sites.burnZone.duration,
+            dps = projectile.burnZoneDPS or sites.burnZone.dps,
         })
     end
 
     if projectile.refractionFrostPatches then
-        VFXLibrary.spawnGroundEffect("frost", targetX, targetY, {
-            radius = projectile.frostPatchRadius or 50,
-            duration = projectile.frostPatchDuration or 2.0,
-            slow = projectile.frostPatchSlow or 0.4,
+        GroundEffects.spawn("frost", targetX, targetY, {
+            radius = projectile.frostPatchRadius or sites.frostPatch.radius,
+            duration = projectile.frostPatchDuration or sites.frostPatch.duration,
+            slow = projectile.frostPatchSlow or sites.frostPatch.slow,
         })
     end
 
     if projectile.waveEcho then
-        VFXLibrary.spawnGroundEffect("gravity", targetX, targetY, {
-            radius = projectile.waveRadius or 100,
-            duration = 1.1,
-            slow = 0.18,
-            pull = projectile.wavePullForce or 50,
+        GroundEffects.spawn("gravity", targetX, targetY, {
+            radius = projectile.waveRadius or sites.waveEcho.radius,
+            duration = sites.waveEcho.duration,
+            slow = sites.waveEcho.slow,
+            pull = projectile.wavePullForce or sites.waveEcho.pull,
             color = {0.45, 1, 0.5},
         })
     end
@@ -118,18 +122,18 @@ function AttackSystem.applyEffects(projectile, target)
         target.rootDuration = projectile.rootDuration or 2.0  -- refresh duration
 
         if projectile.gravityWell then
-            VFXLibrary.spawnGroundEffect("gravity", targetX, targetY, {
-                radius = projectile.wellRadius or 120,
-                duration = projectile.rootDuration or 2.0,
-                slow = 0.25,
-                pull = projectile.wellPullForce or 80,
+            GroundEffects.spawn("gravity", targetX, targetY, {
+                radius = projectile.wellRadius or sites.gravityWell.radius,
+                duration = projectile.rootDuration or sites.gravityWell.duration,
+                slow = sites.gravityWell.slow,
+                pull = projectile.wellPullForce or sites.gravityWell.pull,
                 color = {1, 0.82, 0.28},
             })
         elseif projectile.prismRootBonus then
-            VFXLibrary.spawnGroundEffect("frost", targetX, targetY, {
-                radius = projectile.rootRadius or 60,
-                duration = projectile.rootDuration or 2.0,
-                slow = 0.3,
+            GroundEffects.spawn("frost", targetX, targetY, {
+                radius = projectile.rootRadius or sites.prismRoot.radius,
+                duration = projectile.rootDuration or sites.prismRoot.duration,
+                slow = sites.prismRoot.slow,
                 color = {1, 1, 0.5},
             })
         end
@@ -168,10 +172,10 @@ function AttackSystem.applyEffects(projectile, target)
         })
 
         if projectile.dotCloud then
-            VFXLibrary.spawnGroundEffect("poison", targetX, targetY, {
-                radius = projectile.cloudRadius or 60,
-                duration = projectile.dotDuration or 3.0,
-                dps = (projectile.dotDamage or projectile.damage * 0.2) * (projectile.cloudDamageRatio or 0.3),
+            GroundEffects.spawn("poison", targetX, targetY, {
+                radius = projectile.cloudRadius or sites.dotCloud.radius,
+                duration = projectile.dotDuration or sites.dotCloud.duration,
+                dps = (projectile.dotDamage or projectile.damage * 0.2) * (projectile.cloudDamageRatio or sites.dotCloud.damageRatio),
                 color = {0.28, 1, 0.82},
             })
         end
@@ -191,9 +195,11 @@ function AttackSystem.updateDoTs(entities, dt, onKillCallback)
                 dot.tickRate = dot.tickRate - dt
                 if dot.tickRate <= 0 then
                     local died = HealthSystem.takeDamage(entity, dot.damage)
-                    if died and onKillCallback then
+                    if died then
                         spawnDotDeathFields(entity)
-                        onKillCallback(entity)
+                        if onKillCallback then
+                            onKillCallback(entity)
+                        end
                         break
                     end
                     dot.tickRate = 0.5  -- Reset tick

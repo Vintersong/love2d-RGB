@@ -76,6 +76,7 @@ function PlayingState.startNewRun()
     ArtifactManager.reset()
     CollisionSystemLocal.init(Config.gameplay.cellSize)
     VFXLibraryLocal.clear()
+    require("src.combat.GroundEffects").clear()
     require("src.gameplay.TutorialSystem").beginRun()
     require("src.gameplay.OnboardingSequence").beginRun()
 

@@ -2,6 +2,7 @@
 -- Color-specific behaviors for HALO artifact
 
 local HaloArtifact = {}
+local GroundEffects = require("src.combat.GroundEffects")
 
 local function drawRotatingHaloRing(centerX, centerY, baseRadius, color, time)
     local breathe = (math.sin(time * 2.2) + 1) * 0.5
@@ -432,7 +433,7 @@ function HaloArtifact.processEffects(enemy, player, onKillCallback)
         local x, y = enemyCenter(target)
 
         if player.haloGlacialPatches then
-            VFXLibrary.spawnGroundEffect("frost", x, y, {
+            GroundEffects.spawn("frost", x, y, {
                 radius = player.glacialPatchRadius or 60,
                 duration = player.glacialPatchDuration or 4.0,
                 slow = player.glacialPatchSlow or 0.4,
@@ -440,7 +441,7 @@ function HaloArtifact.processEffects(enemy, player, onKillCallback)
         end
 
         if player.haloKillExplosion then
-            VFXLibrary.spawnGroundEffect("fire", x, y, {
+            GroundEffects.spawn("fire", x, y, {
                 radius = player.haloExplosionRadius or 60,
                 duration = 1.2,
                 dps = player.haloExplosionDamage or 12,
@@ -448,7 +449,7 @@ function HaloArtifact.processEffects(enemy, player, onKillCallback)
         end
 
         if player.haloStormChain then
-            VFXLibrary.spawnGroundEffect("lightning", x, y, {
+            GroundEffects.spawn("lightning", x, y, {
                 radius = player.haloChainRange or 150,
                 duration = 0.75,
                 dps = player.haloChainDamage or 8,
@@ -456,7 +457,7 @@ function HaloArtifact.processEffects(enemy, player, onKillCallback)
         end
 
         if player.haloHarvestOrbs then
-            VFXLibrary.spawnGroundEffect("harvest", x, y, {
+            GroundEffects.spawn("harvest", x, y, {
                 radius = 58,
                 duration = 0.9,
             })
@@ -515,7 +516,7 @@ function HaloArtifact.processEffects(enemy, player, onKillCallback)
             if (enemy._temporalWardVFXAt or 0) <= now then
                 enemy._temporalWardVFXAt = now + 0.45
                 local x, y = enemyCenter(enemy)
-                VFXLibrary.spawnGroundEffect("temporal", x, y, {
+                GroundEffects.spawn("temporal", x, y, {
                     radius = 46,
                     duration = 0.55,
                     slow = 0.16,

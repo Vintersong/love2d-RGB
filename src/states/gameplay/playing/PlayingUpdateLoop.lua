@@ -4,6 +4,7 @@ local RunSummary = require("src.core.RunSummary")
 local OnboardingSequence = require("src.gameplay.OnboardingSequence")
 local Config = require("src.Config")
 local RingBoss = require("src.patterns.RingBoss")
+local GroundEffects = require("src.combat.GroundEffects")
 local PlayingUpdateLoop = {}
 
 function PlayingUpdateLoop.update(state, dt, deps)
@@ -98,7 +99,7 @@ function PlayingUpdateLoop.update(state, dt, deps)
         SpawnController.handleEnemyDeath(target, state.player, state.xpOrbs, state.powerups)
     end
     AttackSystem.updateDoTs(state.enemies, dt, dotKillCallback)
-    VFXLibrary.updateGroundEffects(dt, state.enemies, state.player, dotKillCallback)
+    GroundEffects.update(dt, state.enemies, state.player, dotKillCallback)
 
     ProjectileCollisionSystem.update(state.player, state.enemies, state.xpOrbs, state.powerups, state.explosions)
     enemyFlow.updateExplosions(state, dt, deps)

@@ -1,6 +1,7 @@
 -- AttackSystem: Handles all combat interactions and damage dealing
 local AttackSystem = {}
 local HealthSystem = require("src.combat.HealthSystem")
+local GroundEffects = require("src.combat.GroundEffects")
 
 local function spawnDotDeathFields(target)
     if not target.dotStacks then
@@ -9,8 +10,7 @@ local function spawnDotDeathFields(target)
 
     for _, dot in ipairs(target.dotStacks) do
         if dot.poisonBloom then
-            local VFXLibrary = require("src.effects.VFXLibrary")
-            VFXLibrary.spawnGroundEffect("poison", target.x + target.width / 2, target.y + target.height / 2, {
+            GroundEffects.spawn("poison", target.x + target.width / 2, target.y + target.height / 2, {
                 radius = dot.bloomRadius or 90,
                 duration = 2.2,
                 dps = dot.damage * (dot.bloomDamageRatio or 2),
@@ -67,12 +67,11 @@ end
 
 -- Apply special projectile effects (tertiary colors)
 function AttackSystem.applyEffects(projectile, target)
-    local VFXLibrary = require("src.effects.VFXLibrary")
     local targetX = target.x + target.width / 2
     local targetY = target.y + target.height / 2
 
     if projectile.lensThunderball then
-        VFXLibrary.spawnGroundEffect("lightning", targetX, targetY, {
+        GroundEffects.spawn("lightning", targetX, targetY, {
             radius = projectile.thunderfieldRadius or 80,
             duration = projectile.thunderfieldDuration or 2.0,
             dps = projectile.thunderfieldDPS or 12,
@@ -80,7 +79,7 @@ function AttackSystem.applyEffects(projectile, target)
     end
 
     if projectile.diffractionBurnZone then
-        VFXLibrary.spawnGroundEffect("fire", targetX, targetY, {
+        GroundEffects.spawn("fire", targetX, targetY, {
             radius = projectile.burnZoneRadius or 50,
             duration = projectile.burnZoneDuration or 2.5,
             dps = projectile.burnZoneDPS or 6,
@@ -88,7 +87,7 @@ function AttackSystem.applyEffects(projectile, target)
     end
 
     if projectile.refractionFrostPatches then
-        VFXLibrary.spawnGroundEffect("frost", targetX, targetY, {
+        GroundEffects.spawn("frost", targetX, targetY, {
             radius = projectile.frostPatchRadius or 50,
             duration = projectile.frostPatchDuration or 2.0,
             slow = projectile.frostPatchSlow or 0.4,
@@ -96,7 +95,7 @@ function AttackSystem.applyEffects(projectile, target)
     end
 
     if projectile.waveEcho then
-        VFXLibrary.spawnGroundEffect("gravity", targetX, targetY, {
+        GroundEffects.spawn("gravity", targetX, targetY, {
             radius = projectile.waveRadius or 100,
             duration = 1.1,
             slow = 0.18,
@@ -118,7 +117,7 @@ function AttackSystem.applyEffects(projectile, target)
         target.rootDuration = projectile.rootDuration or 2.0  -- refresh duration
 
         if projectile.gravityWell then
-            VFXLibrary.spawnGroundEffect("gravity", targetX, targetY, {
+            GroundEffects.spawn("gravity", targetX, targetY, {
                 radius = projectile.wellRadius or 120,
                 duration = projectile.rootDuration or 2.0,
                 slow = 0.25,
@@ -126,7 +125,7 @@ function AttackSystem.applyEffects(projectile, target)
                 color = {1, 0.82, 0.28},
             })
         elseif projectile.prismRootBonus then
-            VFXLibrary.spawnGroundEffect("frost", targetX, targetY, {
+            GroundEffects.spawn("frost", targetX, targetY, {
                 radius = projectile.rootRadius or 60,
                 duration = projectile.rootDuration or 2.0,
                 slow = 0.3,
@@ -168,7 +167,7 @@ function AttackSystem.applyEffects(projectile, target)
         })
 
         if projectile.dotCloud then
-            VFXLibrary.spawnGroundEffect("poison", targetX, targetY, {
+            GroundEffects.spawn("poison", targetX, targetY, {
                 radius = projectile.cloudRadius or 60,
                 duration = projectile.dotDuration or 3.0,
                 dps = (projectile.dotDamage or projectile.damage * 0.2) * (projectile.cloudDamageRatio or 0.3),

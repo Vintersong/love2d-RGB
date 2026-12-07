@@ -1,5 +1,6 @@
 local FirstEncounter = require("src.gameplay.FirstEncounter")
 local FirstEncounterCard = require("src.ui.FirstEncounterCard")
+local GroundEffects = require("src.combat.GroundEffects")
 local PlayingRenderLayers = {}
 
 function PlayingRenderLayers.draw(state, deps)
@@ -16,7 +17,7 @@ function PlayingRenderLayers.draw(state, deps)
     -- World.draw()
 
     state.player:drawAura()
-    VFXLibrary.drawGroundEffects()
+    VFXLibrary.drawGroundEffects(GroundEffects.getActive())
     VFXLibrary.draw()
 
     state.player:drawProjectileTrails()

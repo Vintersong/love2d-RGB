@@ -37,4 +37,4 @@ Prefer these over re-deriving behavior from code.
 
 ## Git
 - Day-to-day work happens on `devBranch`; PRs target `main`.
-- Pushing to `main` or `devBranch` triggers the GitHub Pages deploy workflow (`.github/workflows/pages.yml`).
+- Only pushes to `main` trigger the GitHub Pages deploy (`.github/workflows/pages.yml`; it can also be run manually). Pushing to `devBranch` deploys nothing.

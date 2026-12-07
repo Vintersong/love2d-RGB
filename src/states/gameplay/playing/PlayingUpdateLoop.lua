@@ -77,11 +77,8 @@ function PlayingUpdateLoop.update(state, dt, deps)
     local centerY = state.player.y + state.player.height / 2
 
     state.player:update(dt, state.enemies)
-    -- Wrap dash collisions in a reward sweep: dash damage now routes through
-    -- HealthSystem.takeDamage, so a dash-only kill must be picked up here for XP/drops.
-    local dashAliveBefore = enemyFlow.captureAliveEnemies(state)
+    -- Dash damage goes through HealthSystem, so dash kills are rewarded via Enemy.onDeath.
     state.player:checkDashCollisions(state.enemies)
-    enemyFlow.rewardNewEnemyDeaths(state, dashAliveBefore, deps)
     state.player:autoFire(state.enemies, BossCoordinator.getActiveBoss())
 
     OnboardingSequence.update(dt, state.player, state)
@@ -95,11 +92,8 @@ function PlayingUpdateLoop.update(state, dt, deps)
     enemyFlow.updateEnemies(state, dt, centerX, centerY, deps)
     enemyFlow.updateEnemyProjectileCollisions(state, deps)
 
-    local dotKillCallback = function(target)
-        SpawnController.handleEnemyDeath(target, state.player, state.xpOrbs, state.powerups)
-    end
-    AttackSystem.updateDoTs(state.enemies, dt, dotKillCallback)
-    GroundEffects.update(dt, state.enemies, state.player, dotKillCallback)
+    AttackSystem.updateDoTs(state.enemies, dt)
+    GroundEffects.update(dt, state.enemies, state.player)
 
     ProjectileCollisionSystem.update(state.player, state.enemies, state.xpOrbs, state.powerups, state.explosions)
     enemyFlow.updateExplosions(state, dt, deps)
@@ -128,7 +122,10 @@ function PlayingUpdateLoop.update(state, dt, deps)
     -- Bosses recur every 100 kills (SpawnController); defeating one returns to
     -- normal play instead of ending the run. BossCoordinator clears the boss and
     -- runs its exit animation on death.
-    BossCoordinator.update(dt, state.player, state.player.projectiles, state.bossProjectiles, state.musicReactor, state.enemies, state)
+    local bossOutcome = BossCoordinator.update(dt, state.player, state.player.projectiles, state.bossProjectiles, state.musicReactor, state.enemies, state)
+    if bossOutcome == "player_died" then
+        enemyFlow.endRunDefeat(state)
+    end
 end
 
 return PlayingUpdateLoop

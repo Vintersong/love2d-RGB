@@ -163,6 +163,8 @@ function PlayingState:enter(previous, data)
     end
 
     BossCoordinator.bossProjectiles = self.bossProjectiles
+    -- Enemy kills (via HealthSystem -> Enemy.onDeath) reward into this run's tables.
+    SpawnController.bindRun(self.player, self.xpOrbs, self.powerups)
 end
 
 function PlayingState:update(dt)
@@ -175,14 +177,6 @@ end
 
 function PlayingState:keypressed(key)
     PlayingInputHandlers.keypressed(self, key, getDeps())
-end
-
-function PlayingState:captureAliveEnemies()
-    return PlayingEnemyFlow.captureAliveEnemies(self)
-end
-
-function PlayingState:rewardNewEnemyDeaths(aliveBefore)
-    PlayingEnemyFlow.rewardNewEnemyDeaths(self, aliveBefore, getDeps())
 end
 
 function PlayingState:updateSupernovaEffects(dt)

@@ -44,9 +44,11 @@ function AttackSystem.projectileHit(projectile, target, onKillCallback)
     local explosion = AttackSystem.applyEffects(projectile, target)
     
     -- Call callback if target died
-    if died and onKillCallback then
+    if died then
         spawnDotDeathFields(target)
-        onKillCallback(target)
+        if onKillCallback then
+            onKillCallback(target)
+        end
     end
     
     -- Return explosion data (if MAGENTA created one)

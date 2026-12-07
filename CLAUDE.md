@@ -21,6 +21,8 @@ Prefer these over re-deriving behavior from code.
 - **Config:** every tunable lives in `src/Config.lua` (required as `"src.Config"`). Don't hardcode balance numbers — add/edit a field there.
 - **Boot gate:** systems initialize through `src/core/BootLoader.lua`, registered and method-validated in `main.lua`. Adding a system, or changing a system's public method names, requires updating the `registerSystem` / `initializeSystem` block in `main.lua` — otherwise boot fails hard.
 - **States:** registered in `main.lua` via `StateManager` + `hump.gamestate`.
+- **Enemy damage:** always go through `HealthSystem.takeDamage`. A kill fires `enemy.onDeath` → `SpawnController.onEnemyKilled` (XP, drops, boss meter, color economy); never set `enemy.dead = true` or subtract `hp` directly, or the kill pays nothing. Run defeat goes through `PlayingEnemyFlow.endRunDefeat(state)`.
+- **Ground zones** (slow/pull/DoT fields) live in `src/combat/GroundEffects.lua`; `VFXLibrary` only draws them.
 - **Web vs desktop:** behavior branches on `Runtime.isWeb()` (web skips BPM analysis, uses `static` sources and `assets/music_web/*.ogg` instead of WAV). Keep both paths working.
 
 ## Do NOT touch or wire in (legacy / non-runtime)

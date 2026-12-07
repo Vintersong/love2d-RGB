@@ -6,7 +6,6 @@ local ProjectileCollisionSystem = {}
 local AttackSystem = require("src.combat.AttackSystem")
 local GroundEffects = require("src.combat.GroundEffects")
 local CollisionSystem = require("src.combat.CollisionSystem")
-local SpawnController = require("src.spawning.SpawnController")
 local VFXLibrary = require("src.effects.VFXLibrary")
 
 function ProjectileCollisionSystem.update(player, enemies, xpOrbs, powerups, explosions)
@@ -20,12 +19,6 @@ function ProjectileCollisionSystem.update(player, enemies, xpOrbs, powerups, exp
 
         local shouldRemove = false
 
-        -- Callback for spawning XP orbs and powerups when enemy dies
-        local onKillCallback = function(target)
-            -- Delegate to Controller
-            SpawnController.handleEnemyDeath(target, player, xpOrbs, powerups)
-        end
-
         -- Use CollisionSystem for spatial query (much faster than checking all enemies)
         local nearbyEnemies = CollisionSystem.checkProjectileEnemyCollisions(proj, enemies)
 
@@ -33,7 +26,7 @@ function ProjectileCollisionSystem.update(player, enemies, xpOrbs, powerups, exp
             -- Check if enemy hasn't been hit by this projectile already
             if not proj.hitEnemies[enemy] and not enemy.inactive then
                 -- Use AttackSystem to handle damage and effects
-                local explosion = AttackSystem.projectileHit(proj, enemy, onKillCallback)
+                local explosion = AttackSystem.projectileHit(proj, enemy)
 
                 -- Mark enemy as hit
                 proj.hitEnemies[enemy] = true

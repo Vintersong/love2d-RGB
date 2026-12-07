@@ -12,6 +12,14 @@ local Powerup = require("src.entities.Powerup")
 local FloatingTextSystem = require("src.effects.FloatingTextSystem")
 local PickupSystem = require("src.gameplay.PickupSystem")
 local VFXLibrary = require("src.effects.VFXLibrary")
+local Enemy = require("src.entities.Enemy")
+
+-- Tables the kill reward writes into; rebound by PlayingState on run start/resume.
+SpawnController.run = nil
+
+function SpawnController.bindRun(player, xpOrbs, powerups)
+    SpawnController.run = {player = player, xpOrbs = xpOrbs, powerups = powerups}
+end
 
 -- Initialize controller
 function SpawnController.init(screenWidth, screenHeight)
@@ -103,6 +111,15 @@ function SpawnController.handleEnemyDeath(target, player, xpOrbs, powerups, onKi
         onKillCallback(target)
     end
 end
+
+-- Kill funnel target: every enemy death that goes through HealthSystem lands here.
+function SpawnController.onEnemyKilled(enemy)
+    local run = SpawnController.run
+    if run and run.player then
+        SpawnController.handleEnemyDeath(enemy, run.player, run.xpOrbs, run.powerups)
+    end
+end
+Enemy.deathListener = SpawnController.onEnemyKilled
 
 -- Helper: Spawn powerup logic
 function SpawnController.spawnPowerup(target)

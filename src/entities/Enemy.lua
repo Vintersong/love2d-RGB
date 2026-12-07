@@ -5,6 +5,18 @@ local ShapeLibrary = require("src.render.ShapeLibrary")
 local MathUtils = require("src.utils.MathUtils")
 local EnemyBehaviors = require("src.data.EnemyBehaviors")
 local Config = require("src.Config")
+local HealthSystem = require("src.combat.HealthSystem")
+
+-- Single kill funnel: HealthSystem.takeDamage calls enemy.onDeath when hp hits 0.
+-- SpawnController sets Enemy.deathListener to the run's reward (XP, drops, boss meter),
+-- so any damage source that goes through HealthSystem is rewarded without extra wiring.
+Enemy.deathListener = nil
+
+local function notifyDeath(enemy)
+    if Enemy.deathListener then
+        Enemy.deathListener(enemy)
+    end
+end
 
 -- Draw the color-economy affinity outline: a soft neon halo plus a crisp ring,
 -- in the affinity's brand color, so the player can route against shapes at speed.
@@ -129,6 +141,7 @@ function Enemy:init(x, y, enemyType, playerLevel, formationData)
     self.formationData = formationData or {}
     self.dead = false
     self._deathRewarded = false
+    self.onDeath = notifyDeath
     self.age = 0
     self.projectiles = nil
     self.behaviorProfile = self.formationData.behaviorProfile or defaultBehaviorProfile(self.enemyType)
@@ -432,9 +445,7 @@ function Enemy:draw(musicReactor)
 end
 
 function Enemy:takeDamage(amount)
-    self.hp = self.hp - amount
-    if self.hp <= 0 then
-        self.dead = true
+    if HealthSystem.takeDamage(self, amount) then
         return self.expReward
     end
     return 0

@@ -2,6 +2,7 @@
 -- Theme: Powerful cooldown-based ultimate attacks
 
 local SupernovaArtifact = {}
+local HealthSystem = require("src.combat.HealthSystem")
 
 -- RED SUPERNOVA: Massive damage explosion
 SupernovaArtifact.RED = {
@@ -35,12 +36,8 @@ SupernovaArtifact.RED = {
                     local falloff = 1.0 - (dist / radius)
                     local actualDamage = damage * falloff
                     
-                    enemy.hp = enemy.hp - actualDamage
+                    HealthSystem.takeDamage(enemy, actualDamage)
                     hitCount = hitCount + 1
-                    
-                    if enemy.hp <= 0 then
-                        enemy.dead = true
-                    end
                 end
             end
         end
@@ -94,12 +91,8 @@ SupernovaArtifact.GREEN = {
                 
                 if dist < radius then
                     local dealt = math.min(enemy.hp, damage)
-                    enemy.hp = enemy.hp - dealt
+                    HealthSystem.takeDamage(enemy, dealt)
                     totalDamage = totalDamage + dealt
-                    
-                    if enemy.hp <= 0 then
-                        enemy.dead = true
-                    end
                 end
             end
         end
@@ -216,12 +209,8 @@ SupernovaArtifact.YELLOW = {
                 
                 if dist < radius then
                     local dealt = math.min(enemy.hp, damage)
-                    enemy.hp = enemy.hp - dealt
+                    HealthSystem.takeDamage(enemy, dealt)
                     totalDamage = totalDamage + dealt
-                    
-                    if enemy.hp <= 0 then
-                        enemy.dead = true
-                    end
                 end
             end
         end
@@ -292,12 +281,8 @@ SupernovaArtifact.MAGENTA = {
                     end
                     
                     -- Deal damage
-                    enemy.hp = enemy.hp - damage
+                    HealthSystem.takeDamage(enemy, damage)
                     affectedCount = affectedCount + 1
-                    
-                    if enemy.hp <= 0 then
-                        enemy.dead = true
-                    end
                 end
             end
         end
@@ -379,14 +364,10 @@ SupernovaArtifact.CYAN = {
                         
                         -- Drain HP
                         local drained = math.min(enemy.hp, self.drainRate * dt)
-                        enemy.hp = enemy.hp - drained
+                        HealthSystem.takeDamage(enemy, drained)
                         
                         -- Heal player (40% of drained)
                         player.hp = math.min(player.maxHp, player.hp + drained * 0.4)
-                        
-                        if enemy.hp <= 0 then
-                            enemy.dead = true
-                        end
                     end
                 end
             end

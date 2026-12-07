@@ -36,7 +36,6 @@ local SynergySystem = require("src.gameplay.SynergySystem")
 local AbilitySystem = require("src.combat.AbilitySystem")
 local UISystem = require("src.ui.UISystem")
 local ShieldEffect = require("src.effects.ShieldEffect")
-local ProjectileScheduler = require("src.combat.ProjectileScheduler")
 local MathUtils = require("src.utils.MathUtils")
 local BehaviorSelector = require("src.combat.BehaviorSelector")
 local EnemyBehaviors = require("src.data.EnemyBehaviors")
@@ -158,7 +157,6 @@ function love.load(args)
     BootLoader.registerSystem("AbilitySystem", AbilitySystem, {"register", "activate", "update"})
     BootLoader.registerSystem("UISystem", UISystem, {"drawPlayerHUD", "drawArtifactPanel", "drawEnemyInfo"})
     BootLoader.registerSystem("ShieldEffect", ShieldEffect, {"trigger", "setPosition", "update", "draw"})
-    BootLoader.registerSystem("ProjectileScheduler", ProjectileScheduler, {"schedule", "update", "clear"})
     BootLoader.registerSystem("MathUtils", MathUtils, {"atan2", "angleBetween"})
     BootLoader.registerSystem("BehaviorSelector", BehaviorSelector, {"buildContext", "select", "execute", "updateCooldowns"})
     BootLoader.registerSystem("EnemyBehaviors", EnemyBehaviors, {"getAll", "getById", "listByKind"})
@@ -194,6 +192,12 @@ function love.load(args)
     BootLoader.initializeSystem("BackgroundShader", BackgroundShader.init, screenWidth, screenHeight)
     BootLoader.initializeSystem("SimpleGrid", SimpleGrid.init, screenWidth, screenHeight)
     BootLoader.initializeSystem("MetaProgression", MetaProgression.load)
+
+    -- Init failures are recorded in BootLoader.errors; abort instead of running half-initialized.
+    if not BootLoader.isHealthy() then
+        BootLoader.printReport()
+        error("[BootLoader] System initialization failed! See report above.")
+    end
 
     -- Load persisted player preferences (mirrors known keys into Config)
     require("src.core.Settings").load()

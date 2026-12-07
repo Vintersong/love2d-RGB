@@ -30,6 +30,20 @@ local Config = {
         vfxInterval = 0.3
     },
 
+    -- Run progression: XP curve and drop rates
+    progression = {
+        xpBase = 100,          -- XP needed for level 2
+        xpGrowth = 1.05,       -- per-level multiplier on xpBase
+        artifactDropChance = 0.12, -- chance an enemy kill drops an artifact powerup
+        -- Bonus XP orb drop chance: base + (level-1)*perLevel + (minutes)*perMinute, capped
+        orbDrop = {
+            primary   = { base = 0.05, cap = 0.25 },
+            secondary = { base = 0.08, cap = 0.35 },
+            perLevel = 0.005,
+            perMinute = 0.001,
+        },
+    },
+
     -- Gameplay balance
     gameplay = {
         xpOrbMagnetRange = 150,

@@ -84,8 +84,8 @@ function PlayingState.startNewRun()
     BossSystem.reset()
     EconomySystem.reset()
 
-    local playerWidth = 32
-    local playerHeight = 32
+    local playerWidth = Config.player.width
+    local playerHeight = Config.player.height
     local playerX = (PlayingState.screenWidth - playerWidth) * 0.5
     local playerY = (PlayingState.screenHeight - playerHeight) * 0.5
     PlayingState.player = Player(playerX, playerY, Weapon())

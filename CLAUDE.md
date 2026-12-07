@@ -33,7 +33,7 @@ Prefer these over re-deriving behavior from code.
 ## Conventions
 - Modules return a table; PascalCase module names; `Module.method(...)` call style; `local X = require("...")` grouped at the top of the file.
 - Vendored libraries live in `libs/*-master/` (hump, flux, bump, moonshine, ripple). Treat as third-party — don't edit.
-- `Config.debug.enabled` toggles the console window and the F-key debug hotkeys; production / web builds set it to `false`.
+- `Config.debug.enabled` toggles the console window and (via `GameConfig.isDebugMode()`) the F-key debug hotkeys + DebugMenu. Debug mode is always off in the web build. Set it to `false` for desktop release builds.
 
 ## Git
 - Day-to-day work happens on `devBranch`; PRs target `main`.

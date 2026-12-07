@@ -21,7 +21,7 @@ Canonical runtime entrypoints are the root **`main.lua`**, **`conf.lua`**, and *
 | _(passive)_ | SUPERNOVA — once the artifact is collected it triggers automatically (reactive); there is no key binding. |
 | P / Esc | Pause / resume during gameplay. |
 
-Debug hotkeys (**PlayingState**, development prototype; gated by `Config.debug.enabled`):
+Debug hotkeys (**PlayingState**, development prototype; gated by `Config.debug.enabled`; always off in the web build):
 
 | Key | Action |
 |-----|--------|

@@ -12,8 +12,9 @@ GameConfig.screenHeight = 1080
 -- Music reactor instance (set during initialization)
 GameConfig.musicReactor = nil
 
--- Debug mode is off by default and can be toggled at runtime from the main menu.
-GameConfig.debugMode = false
+-- Debug mode (F-key hotkeys + DebugMenu) follows Config.debug.enabled.
+-- setDebugMode() can still override it at runtime.
+GameConfig.debugMode = Config.debug.enabled == true
 
 -- Whether a run is currently in progress (used to show Continue on the main menu).
 GameConfig.activeRun = false
@@ -46,6 +47,10 @@ end
 
 -- Check if debug mode is enabled
 function GameConfig.isDebugMode()
+    -- Never in the web build: it deploys publicly and no packaging step flips the flag.
+    if Config.runtime and Config.runtime.web then
+        return false
+    end
     return GameConfig.debugMode
 end
 

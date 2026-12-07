@@ -242,6 +242,11 @@ function Player:addExp(amount)
 end
 
 function Player:takeDamage(amount, source, context)
+    -- Already dead: report nothing, so a second hit in the same frame can't end the run twice.
+    if self.dead then
+        return false
+    end
+
     if self.invulnerable then
         if self.onInvulnerableHit then
             self:onInvulnerableHit(amount, source)

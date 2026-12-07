@@ -66,6 +66,26 @@ local Config = {
             temporal  = { radius = 82, duration = 1.2, slow = 0.25 },
             harvest   = { radius = 54, duration = 0.9 },
         },
+        -- Per-source zone stats. Projectile/player fields (e.g. proj.burnZoneRadius)
+        -- still override these when an artifact level sets them.
+        sites = {
+            poisonBloom   = { radius = 90,  duration = 2.2,  damageRatio = 2 },   -- DoT death bloom
+            dotCloud      = { radius = 60,  duration = 3.0,  damageRatio = 0.3 }, -- CYAN DoT cloud
+            thunderball   = { radius = 80,  duration = 2.0,  dps = 12 },
+            burnZone      = { radius = 50,  duration = 2.5,  dps = 6 },
+            frostPatch    = { radius = 50,  duration = 2.0,  slow = 0.4 },
+            waveEcho      = { radius = 100, duration = 1.1,  slow = 0.18, pull = 50 },
+            gravityWell   = { radius = 120, duration = 2.0,  slow = 0.25, pull = 80 },
+            prismRoot     = { radius = 60,  duration = 2.0,  slow = 0.3 },
+            freezeFrost   = { radius = 44,  duration = 1.5,  slow = 0.35 },       -- freezing projectile hit
+            fireTrail     = { radius = 28,  duration = 1.0,  dps = 5 },
+            electricTrail = { radius = 34,  duration = 1.0,  dps = 4 },
+            haloGlacial   = { radius = 60,  duration = 4.0,  slow = 0.4 },
+            haloExplosion = { radius = 60,  duration = 1.2,  dps = 12 },
+            haloStorm     = { radius = 150, duration = 0.75, dps = 8 },
+            haloHarvest   = { radius = 58,  duration = 0.9 },
+            haloTemporal  = { radius = 46,  duration = 0.55, slow = 0.16 },
+        },
     },
 
     -- Gameplay balance

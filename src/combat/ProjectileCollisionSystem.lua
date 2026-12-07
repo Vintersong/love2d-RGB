@@ -7,6 +7,7 @@ local AttackSystem = require("src.combat.AttackSystem")
 local GroundEffects = require("src.combat.GroundEffects")
 local CollisionSystem = require("src.combat.CollisionSystem")
 local VFXLibrary = require("src.effects.VFXLibrary")
+local Config = require("src.Config")
 
 function ProjectileCollisionSystem.update(player, enemies, xpOrbs, powerups, explosions)
     for i = #player.projectiles, 1, -1 do
@@ -63,10 +64,11 @@ function ProjectileCollisionSystem.update(player, enemies, xpOrbs, powerups, exp
                     enemy.frozenTimer = math.max(enemy.frozenTimer or 0, 0.75)
                     enemy.originalSpeed = enemy.originalSpeed or enemy.speed
                     enemy.speed = 0
+                    local site = Config.groundEffects.sites.freezeFrost
                     GroundEffects.spawn("frost", enemy.x + enemy.width / 2, enemy.y + enemy.height / 2, {
-                        radius = proj.frostPatchRadius or 44,
-                        duration = proj.frostPatchDuration or 1.5,
-                        slow = proj.frostPatchSlow or 0.35,
+                        radius = proj.frostPatchRadius or site.radius,
+                        duration = proj.frostPatchDuration or site.duration,
+                        slow = proj.frostPatchSlow or site.slow,
                     })
                 end
 

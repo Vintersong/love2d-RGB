@@ -14,7 +14,8 @@ Prefer these over re-deriving behavior from code.
   `love` may not be on PATH — invoke the installed `love.exe` directly if `love .` fails.
 - **Console output:** gated by `Config.debug.enabled` (currently `true`). F-key debug hotkeys are listed in `README.md`.
 - **Web build:** `powershell -ExecutionPolicy Bypass -File .\scripts\package-web.ps1 -GenerateWebAudio` → outputs `dist/chromatic.love` and `dist/web/`.
-- After editing Lua, sanity-check it loads (run `love .`); there is no automated test suite for game code.
+- After editing Lua, sanity-check it loads (run `love .`).
+- Tests: `luajit tests/meta_progression_test.lua` and `luajit tools/patterns/tests.lua` (plain Lua, no LÖVE); `lovec . --selftest` (needs LÖVE, uses a throwaway save).
 
 ## Architecture rules
 - **Config:** every tunable lives in `src/Config.lua` (required as `"src.Config"`). Don't hardcode balance numbers — add/edit a field there.

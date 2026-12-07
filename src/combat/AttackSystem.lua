@@ -195,9 +195,11 @@ function AttackSystem.updateDoTs(entities, dt, onKillCallback)
                 dot.tickRate = dot.tickRate - dt
                 if dot.tickRate <= 0 then
                     local died = HealthSystem.takeDamage(entity, dot.damage)
-                    if died and onKillCallback then
+                    if died then
                         spawnDotDeathFields(entity)
-                        onKillCallback(entity)
+                        if onKillCallback then
+                            onKillCallback(entity)
+                        end
                         break
                     end
                     dot.tickRate = 0.5  -- Reset tick
